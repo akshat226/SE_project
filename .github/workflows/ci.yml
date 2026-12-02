@@ -47,10 +47,12 @@ jobs:
       - name: Install dependencies
         run: pip install -r requirements.txt
 
+     
       - name: Run Pytest
         env:
-         SECRET_KEY: "test-secret-key-for-ci"
-         TESTING: "True"
+          SECRET_KEY: ${{ secrets.SECRET_KEY }}
+          SUPABASE_DB_URL: ${{ secrets.SUPABASE_DB_URL }}
+          TESTING: "True"
         run: pytest -q
 
   build:
