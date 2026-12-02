@@ -1,81 +1,311 @@
 {% extends "base.html" %}
 
-{% block title %}Events List{% endblock %}
+{% block title %}Explore Events | EventSphere{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2><i aria-hidden="true" class="bi bi-calendar3"></i> All Events</h2>
-    {% if current_user.is_authenticated %}
-    <a href="{{ url_for('events.create_event') }}" class="btn btn-primary"><i aria-hidden="true" class="bi bi-plus-circle"></i> Create New Event</a>
-    {% endif %}
-</div>
 
-<!-- Search and Filter Form -->
-<div class="card mb-4 shadow-sm">
-    <div class="card-body bg-light">
-        <form method="GET" action="{{ url_for('events.list_events') }}" class="row g-3">
-            <div class="col-md-3">
-                <label for="search" class="form-label">Search Title</label>
-                <input type="text" class="form-control" id="search" name="search" value="{{ request.args.get('search', '') }}" placeholder="Event name...">
-            </div>
-            <div class="col-md-3">
-                <label for="venue" class="form-label">Venue</label>
-                <input type="text" class="form-control" id="venue" name="venue" value="{{ request.args.get('venue', '') }}" placeholder="Venue...">
-            </div>
-            <div class="col-md-3">
-                <label for="organizer" class="form-label">Organizer</label>
-                <input type="text" class="form-control" id="organizer" name="organizer" value="{{ request.args.get('organizer', '') }}" placeholder="Organizer...">
-            </div>
-            <div class="col-md-2">
-                <label for="date" class="form-label">Date</label>
-                <input type="date" class="form-control" id="date" name="date" value="{{ request.args.get('date', '') }}">
-            </div>
-            <div class="col-md-1 d-flex align-items-end">
-                <button type="submit" class="btn btn-primary w-100"><i aria-hidden="true" class="bi bi-search"></i></button>
-            </div>
-        </form>
+<!-- Hero Section -->
+<section class="events-hero mb-5">
+    <div class="events-hero-content">
+        <span class="hero-label">
+            <i class="bi bi-stars me-2"></i>DISCOVER EXPERIENCES
+        </span>
+
+        <h1>Find Your Next <span>Great Experience.</span></h1>
+
+        <p>
+            Discover exciting events, connect with people,
+            and create unforgettable memories.
+        </p>
+
+        <a href="#all-events" class="btn hero-btn">
+            Explore Events <i class="bi bi-arrow-down ms-2"></i>
+        </a>
     </div>
-</div>
 
-{% if events %}
-<div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
-    {% for event in events %}
-    <div class="col">
-        <div class="card h-100 shadow-sm">
-            <div class="card-body">
-                <h5 class="card-title">{{ event.event_name }}</h5>
-                <h6 class="card-subtitle mb-2 text-muted">{{ event.event_date.strftime('%b %d, %Y') }} at {{ event.event_time.strftime('%I:%M %p') }}</h6>
-                <p class="card-text">
-                    <strong><i aria-hidden="true" class="bi bi-geo-alt-fill text-danger"></i> Venue:</strong> {{ event.venue }}<br>
-                    <strong><i aria-hidden="true" class="bi bi-person-badge-fill text-info"></i> Organizer:</strong> {{ event.organizer }}<br>
-                    <strong><i aria-hidden="true" class="bi bi-people-fill text-secondary"></i> Capacity:</strong> {{ event.capacity }}
-                </p>
-            </div>
-            <div class="card-footer bg-transparent border-top-0">
-                <div class="d-flex justify-content-between">
-                    <a href="{{ url_for('events.view_event', event_id=event.event_id) }}" class="btn btn-sm btn-info text-white"><i aria-hidden="true" class="bi bi-eye-fill"></i> View</a>
-                    {% if current_user.is_authenticated %}
-                    {% if current_user.is_authenticated and current_user.role == 'admin' %}
-                    <div>
-                        <a href="{{ url_for('events.edit_event', event_id=event.event_id) }}" class="btn btn-sm btn-warning"><i aria-hidden="true" class="bi bi-pencil-fill"></i> Edit</a>
-                        <form action="{{ url_for('events.delete_event', event_id=event.event_id) }}" method="POST" class="d-inline form-delete">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="btn btn-sm btn-danger"><i aria-hidden="true" class="bi bi-trash-fill"></i> Delete</button>
-                        </form>
-                    </div>
-                    {% endif %}
-                    {% endif %}
+    <div class="hero-decoration">
+        <div class="hero-circle hero-circle-one"></div>
+        <div class="hero-circle hero-circle-two"></div>
+        <img class="hero-pixel-hero" src="{{ url_for('static', filename='img/pixel-hero.svg') }}" alt="" aria-hidden="true">
+    </div>
+</section>
+
+<!-- Page Heading -->
+<section id="all-events" class="mb-4">
+    <div class="d-flex justify-content-between align-items-center flex-wrap gap-3">
+        <div>
+            <span class="section-eyebrow">WHAT'S HAPPENING</span>
+            <h2 class="section-heading mb-1">Explore All Events</h2>
+            <p class="text-muted mb-0">
+                Find an event that matches your interests.
+            </p>
+        </div>
+
+        {% if current_user.is_authenticated and current_user.role == 'organiser' %}
+        <a href="{{ url_for('events.create_event') }}" class="btn btn-brand">
+            <i class="bi bi-plus-lg me-2"></i>Create New Event
+        </a>
+        {% endif %}
+    </div>
+</section>
+
+<!-- Event Type Catalog -->
+<section class="mb-4" aria-label="Filter by event type">
+    <span class="pixel-eyebrow">&gt; EXPLORE BY CATEGORY</span>
+    <div class="event-type-catalog">
+        <a href="{{ url_for('events.list_events', **filters) }}"
+           class="type-tile {% if not selected_category %}active{% endif %}"
+           style="--type-color: #8b72e8" {% if not selected_category %}aria-current="true"{% endif %}>
+            <span class="type-tile-icon"><i class="bi bi-grid-3x3-gap"></i></span>
+            <span class="type-tile-text">
+                <span class="type-tile-name">All Events</span>
+                <span class="type-tile-count">{{ '%02d'|format(total_events) }}</span>
+            </span>
+        </a>
+        {% for t in event_types %}
+        <a href="{{ url_for('events.list_events', category=t.name, **filters) }}"
+           class="type-tile {% if selected_category == t.name %}active{% endif %}"
+           style="--type-color: {{ t.color }}" {% if selected_category == t.name %}aria-current="true"{% endif %}>
+            <span class="type-tile-icon"><i class="bi {{ t.icon }}"></i></span>
+            <span class="type-tile-text">
+                <span class="type-tile-name">{{ t.name }}</span>
+                <span class="type-tile-count">{{ '%02d'|format(type_counts[t.name]) }}</span>
+            </span>
+        </a>
+        {% endfor %}
+    </div>
+</section>
+
+<!-- Search and Filter Section -->
+<section class="event-filter-card mb-5">
+    <form method="GET" action="{{ url_for('events.list_events') }}">
+        {% if selected_category %}<input type="hidden" name="category" value="{{ selected_category }}">{% endif %}
+        <div class="row g-3 align-items-end">
+
+            <div class="col-lg-3 col-md-6">
+                <label for="search" class="form-label">
+                    Search Events
+                </label>
+                <div class="input-icon-wrapper">
+                    <i class="bi bi-search"></i>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="search"
+                        name="search"
+                        value="{{ request.args.get('search', '') }}"
+                        placeholder="Search event name...">
                 </div>
             </div>
+
+            <div class="col-lg-2 col-md-6">
+                <label for="venue" class="form-label">Venue</label>
+                <div class="input-icon-wrapper">
+                    <i class="bi bi-geo-alt"></i>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="venue"
+                        name="venue"
+                        value="{{ request.args.get('venue', '') }}"
+                        placeholder="Enter venue">
+                </div>
+            </div>
+
+            <div class="col-lg-2 col-md-6">
+                <label for="organizer" class="form-label">Organizer</label>
+                <div class="input-icon-wrapper">
+                    <i class="bi bi-person"></i>
+                    <input
+                        type="text"
+                        class="form-control"
+                        id="organizer"
+                        name="organizer"
+                        value="{{ request.args.get('organizer', '') }}"
+                        placeholder="Organizer">
+                </div>
+            </div>
+
+            <div class="col-lg-3 col-md-6">
+                <label for="date" class="form-label">Event Date</label>
+                <div class="input-icon-wrapper">
+                    <i class="bi bi-calendar3"></i>
+                    <input
+                        type="date"
+                        class="form-control"
+                        id="date"
+                        name="date"
+                        value="{{ request.args.get('date', '') }}">
+                </div>
+            </div>
+
+            <div class="col-lg-2 col-md-12">
+                <button type="submit" class="btn btn-brand w-100">
+                    <i class="bi bi-search me-2"></i>Search
+                </button>
+            </div>
+
         </div>
+
+        {% if request.args.get('search') or request.args.get('venue') or request.args.get('organizer') or request.args.get('date') or request.args.get('category') %}
+        <div class="mt-3">
+            <a href="{{ url_for('events.list_events') }}" class="clear-filter-link">
+                <i class="bi bi-x-circle me-1"></i>Clear all filters
+            </a>
+        </div>
+        {% endif %}
+    </form>
+</section>
+
+<!-- Events Listing -->
+<section class="mb-4">
+
+    {% if events %}
+
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <h4 class="results-heading mb-0">
+            <i class="bi bi-grid me-2"></i>Available Events
+        </h4>
+
+        <span class="results-label">
+            {{ events|length }} event(s) found
+        </span>
     </div>
-    {% endfor %}
-</div>
-{% else %}
-<div class="empty-state">
-    <i aria-hidden="true" class="bi bi-calendar-x empty-state-icon"></i>
-    <h3>No events available yet</h3>
-    <p class="text-muted-custom">Check back later for upcoming events.</p>
-</div>
-{% endif %}
+
+    <div class="row row-cols-1 row-cols-md-2 row-cols-lg-3 g-4">
+
+        {% for event in events %}
+
+        <div class="col">
+            <article class="event-card h-100">
+
+                <!-- Decorative Event Banner -->
+                <div class="event-card-banner">
+                    <div class="event-type-badge">
+                        <i class="bi bi-bookmark-star me-1"></i>
+                        {{ event.event_type }}
+                    </div>
+
+                    <div class="event-banner-icon">
+                        <i class="bi bi-calendar2-event"></i>
+                    </div>
+
+                    <div class="event-date-box">
+                        <span>{{ event.event_date.strftime('%b') }}</span>
+                        <strong>{{ event.event_date.strftime('%d') }}</strong>
+                    </div>
+                </div>
+
+                <!-- Event Details -->
+                <div class="event-card-body">
+
+                    <h5 class="event-card-title">
+                        {{ event.event_name }}
+                    </h5>
+
+                    <p><strong>{{ "Free" if event.fee == 0 else "INR " ~ event.fee }}</strong></p>
+                    <p class="event-card-description">
+                        {{ event.description or 'Join us for this exciting event and create memorable experiences.' }}
+                    </p>
+
+                    <div class="event-information">
+
+                        <div class="event-info-item">
+                            <i class="bi bi-clock"></i>
+                            <span>
+                                {{ event.event_time.strftime('%I:%M %p') }}
+                            </span>
+                        </div>
+
+                        <div class="event-info-item">
+                            <i class="bi bi-geo-alt"></i>
+                            <span>{{ event.venue }}</span>
+                        </div>
+
+                        <div class="event-info-item">
+                            <i class="bi bi-person-badge"></i>
+                            <span>{{ event.organizer }}</span>
+                        </div>
+
+                        <div class="event-info-item">
+                            <i class="bi bi-people"></i>
+                            <span>{{ event.capacity }} total seats</span>
+                        </div>
+
+                    </div>
+
+                </div>
+
+                <!-- Event Actions -->
+                <div class="event-card-footer">
+
+                    <a
+                        href="{{ url_for('events.view_event', event_id=event.event_id) }}"
+                        class="btn btn-event-view">
+                        View Details <i class="bi bi-arrow-right ms-2"></i>
+                    </a>
+
+                    {% if current_user.is_authenticated and current_user.role == 'organiser' and event.organiser_id == current_user.user_id %}
+
+                    <div class="event-admin-actions mt-2">
+
+                        <a
+                            href="{{ url_for('events.edit_event', event_id=event.event_id) }}"
+                            class="btn btn-sm btn-outline-primary">
+                            <i class="bi bi-pencil me-1"></i>Edit
+                        </a>
+
+                        <form
+                            action="{{ url_for('events.delete_event', event_id=event.event_id) }}"
+                            method="POST"
+                            class="d-inline form-delete">
+
+                            <input
+                                type="hidden"
+                                name="csrf_token"
+                                value="{{ csrf_token() }}">
+
+                            <button type="submit" class="btn btn-sm btn-outline-danger">
+                                <i class="bi bi-trash me-1"></i>Delete
+                            </button>
+
+                        </form>
+
+                    </div>
+
+                    {% endif %}
+
+                </div>
+
+            </article>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <!-- Empty State -->
+    <div class="events-empty-state">
+        <div class="empty-icon-wrapper">
+            <i class="bi bi-calendar-x"></i>
+        </div>
+
+        <h3>No Events Found</h3>
+
+        <p>
+            We couldn't find any events matching your search.
+            Try changing your search filters.
+        </p>
+
+        <a href="{{ url_for('events.list_events') }}" class="btn btn-brand">
+            View All Events
+        </a>
+    </div>
+
+    {% endif %}
+
+</section>
+
 {% endblock %}

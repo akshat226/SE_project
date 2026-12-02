@@ -1,71 +1,267 @@
 {% extends "base.html" %}
 
-{% block title %}{{ event.event_name }} - Details{% endblock %}
+{% block title %}{{ event.event_name }} - EventSphere{% endblock %}
 
 {% block content %}
-<div class="row">
-    <div class="col-md-8 offset-md-2">
-        <div class="card shadow">
-            <div class="card-header bg-primary text-white d-flex justify-content-between align-items-center">
-                <h3 class="mb-0"><i aria-hidden="true" class="bi bi-calendar-event"></i> {{ event.event_name }}</h3>
-                <span class="badge bg-light text-dark">{{ event.event_type }}</span>
-            </div>
-            <div class="card-body">
-                <h5>Description</h5>
-                <p class="lead">{{ event.description }}</p>
-                <hr>
-                <div class="row mb-3">
-                    <div class="col-sm-4 fw-bold"><i aria-hidden="true" class="bi bi-clock-history text-secondary"></i> Date & Time:</div>
-                    <div class="col-sm-8">{{ event.event_date.strftime('%B %d, %Y') }} at {{ event.event_time.strftime('%I:%M %p') }}</div>
+
+<div class="event-detail-page">
+
+    <a href="{{ url_for('events.list_events') }}" class="event-back-link">
+        <i class="bi bi-arrow-left"></i> Back to All Events
+    </a>
+
+    <!-- Event Header -->
+    <div class="event-detail-hero">
+        <div class="event-detail-hero-content">
+
+            <span class="event-detail-category">
+                <i class="bi bi-tag"></i> {{ event.event_type }}
+            </span>
+
+            <h1 class="text-white">{{ event.event_name }}</h1>
+
+            <p>Discover the details and be part of this experience.</p>
+
+        </div>
+
+        <div class="event-detail-hero-icon">
+            <i class="bi bi-calendar2-event"></i>
+        </div>
+    </div>
+
+    <div class="row g-4 event-detail-layout">
+
+        <!-- Main Event Information -->
+        <div class="col-lg-8">
+            <div class="event-detail-panel">
+
+                <div class="detail-section-heading">
+
+                    <span class="detail-heading-icon">
+                        <i class="bi bi-info-circle"></i>
+                    </span>
+
+                    <div>
+                        <h4>About This Event</h4>
+                        <p>Everything you need to know</p>
+                    </div>
+
                 </div>
-                <div class="row mb-3">
-                    <div class="col-sm-4 fw-bold"><i aria-hidden="true" class="bi bi-geo-alt-fill text-danger"></i> Venue:</div>
-                    <div class="col-sm-8">{{ event.venue }}</div>
+
+                <div class="event-description">
+                    {{ event.description or 'No description has been provided for this event.' }}
                 </div>
-                <div class="row mb-3">
-                    <div class="col-sm-4 fw-bold"><i aria-hidden="true" class="bi bi-person-badge text-primary"></i> Organizer:</div>
-                    <div class="col-sm-8">{{ event.organizer }}</div>
-                </div>
-                <div class="row mb-3">
-                    <div class="col-sm-4 fw-bold"><i aria-hidden="true" class="bi bi-people-fill text-info"></i> Capacity:</div>
-                    <div class="col-sm-8">{{ event.capacity }} total ({{ available_seats }} remaining)</div>
-                </div>
-            </div>
-            <div class="card-footer d-flex justify-content-between">
-                <a href="{{ url_for('events.list_events') }}" class="btn btn-secondary"><i aria-hidden="true" class="bi bi-arrow-left"></i> Back</a>
-                
-                <div>
-                    {% if current_user.is_authenticated %}
-                        {% if is_registered %}
-                        <form action="{{ url_for('registrations.cancel_registration', registration_id=registration.registration_id) }}" method="POST" class="d-inline form-delete form-loading">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="btn btn-danger"><i aria-hidden="true" class="bi bi-x-circle-fill"></i> Cancel Registration</button>
-                        </form>
-                        {% elif is_past %}
-                        <button class="btn btn-secondary" disabled><i aria-hidden="true" class="bi bi-calendar-x"></i> Event Ended</button>
-                        {% elif is_full %}
-                        <button class="btn btn-danger" disabled><i aria-hidden="true" class="bi bi-slash-circle"></i> Event Full</button>
-                        {% else %}
-                        <form action="{{ url_for('registrations.register', event_id=event.event_id) }}" method="POST" class="d-inline form-loading">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="btn btn-primary"><i aria-hidden="true" class="bi bi-check-circle-fill"></i> Register Now</button>
-                        </form>
-                        {% endif %}
-                        
-                    {% if current_user.role == 'admin' %}
-                        <a href="{{ url_for('events.participants', event_id=event.event_id) }}" class="btn btn-outline-info ms-2"><i aria-hidden="true" class="bi bi-people"></i> Participants</a>
-                        <a href="{{ url_for('events.edit_event', event_id=event.event_id) }}" class="btn btn-outline-warning ms-2"><i aria-hidden="true" class="bi bi-pencil"></i> Edit</a>
-                        <form action="{{ url_for('events.delete_event', event_id=event.event_id) }}" method="POST" class="d-inline form-delete form-loading">
-                            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                            <button type="submit" class="btn btn-outline-danger ms-2"><i aria-hidden="true" class="bi bi-trash"></i> Delete</button>
-                        </form>
-                    {% endif %}
-                    {% else %}
-                        <a href="{{ url_for('auth.login') }}" class="btn btn-primary"><i aria-hidden="true" class="bi bi-box-arrow-in-right"></i> Login to Register</a>
-                    {% endif %}
+
+                <div class="event-information-grid">
+
+                    <div class="event-information-item">
+                        <span class="information-icon purple">
+                            <i class="bi bi-calendar3"></i>
+                        </span>
+
+                        <div>
+                            <small>Start Date</small>
+                            <strong>{{ event.event_date.strftime('%B %d, %Y') }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="event-information-item">
+                        <span class="information-icon blue">
+                            <i class="bi bi-clock"></i>
+                        </span>
+
+                        <div>
+                            <small>Start Time</small>
+                            <strong>{{ event.event_time.strftime('%I:%M %p') }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="event-information-item">
+                        <span class="information-icon green">
+                            <i class="bi bi-geo-alt"></i>
+                        </span>
+
+                        <div>
+                            <small>Venue</small>
+                            <strong>{{ event.venue }}</strong>
+                        </div>
+                    </div>
+
+                    <div class="event-information-item">
+                        <span class="information-icon orange">
+                            <i class="bi bi-person-badge"></i>
+                        </span>
+
+                        <div>
+                            <small>Organiser</small>
+                            <strong>{{ event.organizer }}</strong>
+                        </div>
+                    </div>
+
                 </div>
             </div>
         </div>
+
+        <!-- Registration Panel -->
+        <div class="col-lg-4">
+            <div class="event-registration-panel">
+
+                <span class="registration-panel-eyebrow">
+                    EVENT REGISTRATION
+                </span>
+
+                <h4>Be Part of It!</h4>
+
+                <p class="registration-panel-description">
+                    Check the availability and secure your place at this event.
+                </p>
+
+                <p><strong>Fee:</strong> {% if event.fee %}₹{{ event.fee }} (pay organiser separately){% else %}Free{% endif %}</p>
+                {% if event.end_date and event.end_time %}<p><strong>Ends:</strong> {{ event.end_date }} at {{ event.end_time.strftime('%I:%M %p') }}</p>{% endif %}
+                {% if event.registration_deadline %}<p><strong>Registration deadline:</strong> {{ event.registration_deadline.strftime('%d %b %Y, %I:%M %p') }}</p>{% endif %}
+                <div class="capacity-information">
+
+                    <div>
+                        <small>Total Capacity</small>
+                        <strong>{{ event.capacity }}</strong>
+                    </div>
+
+                    <div>
+                        <small>Seats Remaining</small>
+                        <strong>{{ available_seats }}</strong>
+                    </div>
+
+                </div>
+
+                {% if event.capacity > 0 %}
+                    {% set remaining_percent = (available_seats / event.capacity) * 100 %}
+                {% else %}
+                    {% set remaining_percent = 0 %}
+                {% endif %}
+
+                {% set remaining_percent = [remaining_percent, 100]|min %}
+
+                <div class="capacity-bar">
+                    <div class="capacity-bar-fill"
+                         style="width: {{ remaining_percent }}%;">
+                    </div>
+                </div>
+
+                <div class="capacity-caption">
+                    {{ available_seats }} of {{ event.capacity }} seats available
+                </div>
+
+                <!-- Registration Actions -->
+                <div class="registration-actions">
+
+                    {% if current_user.is_authenticated %}
+
+                        {% if current_user.role != 'user' %}
+
+                            <button class="event-action-btn disabled-action" disabled>
+                                <i class="bi bi-shield-lock"></i>
+                                Registration Unavailable for Your Role
+                            </button>
+
+                        {% elif is_registered %}
+                            <a class="btn btn-outline-primary" href="{{ url_for('registrations.event_pass', registration_id=registration.registration_id) }}">View Event Pass</a>
+
+                            <form action="{{ url_for('registrations.cancel_registration', registration_id=registration.registration_id) }}"
+                                  method="POST"
+                                  class="form-delete form-loading">
+
+                                <input type="hidden"
+                                       name="csrf_token"
+                                       value="{{ csrf_token() }}">
+
+                                <button type="submit"
+                                        class="event-action-btn cancel-action">
+                                    <i class="bi bi-x-circle"></i>
+                                    Cancel Registration
+                                </button>
+
+                            </form>
+
+                        {% elif is_past %}
+
+                            <button class="event-action-btn disabled-action" disabled>
+                                <i class="bi bi-calendar-x"></i>
+                                Event Registration Closed
+                            </button>
+
+                        {% elif is_full %}
+
+                            <button class="event-action-btn disabled-action" disabled>
+                                <i class="bi bi-slash-circle"></i>
+                                Event Full
+                            </button>
+
+                        {% else %}
+
+                            <a href="{{ url_for('registrations.register', event_id=event.event_id) }}"
+                               class="event-action-btn register-action">
+                                <i class="bi bi-check-circle"></i>
+                                Register Now
+                            </a>
+
+                        {% endif %}
+
+                        <!-- Organiser Management Actions -->
+                        {% if current_user.role == 'organiser' and event.organiser_id == current_user.user_id %}
+
+                            <div class="admin-event-actions">
+
+                                <a href="{{ url_for('events.participants', event_id=event.event_id) }}"
+                                   class="admin-event-btn">
+                                    <i class="bi bi-people"></i>
+                                    Participants
+                                </a>
+
+                                <a href="{{ url_for('events.edit_event', event_id=event.event_id) }}"
+                                   class="admin-event-btn">
+                                    <i class="bi bi-pencil"></i>
+                                    Edit Event
+                                </a>
+
+                                <form action="{{ url_for('events.delete_event', event_id=event.event_id) }}"
+                                      method="POST"
+                                      class="form-delete form-loading">
+
+                                    <input type="hidden"
+                                           name="csrf_token"
+                                           value="{{ csrf_token() }}">
+
+                                    <button type="submit"
+                                            class="admin-event-btn delete-event-btn">
+                                        <i class="bi bi-trash"></i>
+                                        Delete Event
+                                    </button>
+
+                                </form>
+
+                            </div>
+
+                        {% endif %}
+
+                    {% else %}
+
+                        <a href="{{ url_for('auth.login') }}"
+                           class="event-action-btn register-action">
+                            <i class="bi bi-box-arrow-in-right"></i>
+                            Login to Register
+                        </a>
+
+                        <p class="login-note">
+                            You need an account to register for this event.
+                        </p>
+
+                    {% endif %}
+
+                </div>
+            </div>
+        </div>
+
     </div>
 </div>
+
 {% endblock %}

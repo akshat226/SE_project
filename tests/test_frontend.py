@@ -1,40 +1,25 @@
 from bs4 import BeautifulSoup
+from tests.helpers import details
+from app.services.registration_service import register_user_for_event
 
-def test_frontend_dashboard(client, admin_user):
-    client.post('/auth/login', data={'identifier': 'admin_user', 'password': 'adminpass123'})
+def test_frontend_dashboard(client, administrator_user):
+    client.post('/auth/login', data={'identifier': administrator_user.username, 'password':'administratorpass123'})
     response = client.get('/dashboard/')
-    
     assert response.status_code == 200
     soup = BeautifulSoup(response.data, 'html.parser')
-    
-    # Verify responsive cards
-    cards = soup.find_all(class_='card')
-    assert len(cards) > 0
-    
-    # Verify specific layout components
-    assert soup.find(class_='bi-people-fill') is not None
-    assert soup.find(class_='bi-calendar-event-fill') is not None
+    assert len(soup.select('.stat-card')) == 6
+    assert soup.select_one('.dashboard-stats')
 
 def test_frontend_events_empty_state(client):
-    # Without any events created
     response = client.get('/events/')
     soup = BeautifulSoup(response.data, 'html.parser')
-    
-    empty_state = soup.find(class_='empty-state')
-    assert empty_state is not None
-    assert 'No events available yet' in empty_state.text
+    assert response.status_code == 200
+    assert 'No Events Found' in soup.select_one('.events-empty-state').text
 
-def test_frontend_table_responsiveness(client, admin_user, test_event, regular_user):
-    client.post('/auth/login', data={'identifier': 'regular_user', 'password': 'password123'})
-    client.post(f'/registrations/register/{test_event.event_id}')
-    client.get('/auth/logout')
-    
-    client.post('/auth/login', data={'identifier': 'admin_user', 'password': 'adminpass123'})
+def test_frontend_table_responsiveness(client, organiser_user, test_event, regular_user):
+    register_user_for_event(test_event.event_id, regular_user, details(regular_user))
+    client.post('/auth/login', data={'identifier': organiser_user.username, 'password':'organiserpass123'})
     response = client.get(f'/events/{test_event.event_id}/participants')
-    
+    assert response.status_code == 200
     soup = BeautifulSoup(response.data, 'html.parser')
-    table_wrapper = soup.find(class_='table-responsive')
-    assert table_wrapper is not None
-    
-    table = table_wrapper.find('table')
-    assert 'table-hover' in table['class']
+    assert soup.select_one('.table-responsive table.participants-table')

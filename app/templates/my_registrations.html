@@ -1,55 +1,130 @@
 {% extends "base.html" %}
 
-{% block title %}My Registrations{% endblock %}
+{% block title %}My Registrations - EventSphere{% endblock %}
 
 {% block content %}
-<div class="card shadow">
-    <div class="card-header bg-primary text-white">
-        <h3 class="mb-0">My Registrations</h3>
-    </div>
-    <div class="card-body">
-        {% if registrations %}
-        <div class="table-responsive">
-            <table class="table table-striped table-hover align-middle">
-                <thead>
-                    <tr>
-                        <th>Event Title</th>
-                        <th>Date & Time</th>
-                        <th>Venue</th>
-                        <th>Registration Date</th>
-                        <th>Status</th>
-                        <th>Action</th>
-                    </tr>
-                </thead>
-                <tbody>
-                    {% for reg in registrations %}
-                    <tr>
-                        <td><a href="{{ url_for('events.view_event', event_id=reg.event_id) }}">{{ reg.event.event_name }}</a></td>
-                        <td><i aria-hidden="true" class="bi bi-calendar-event"></i> {{ reg.event.event_date.strftime('%b %d, %Y') }} at {{ reg.event.event_time.strftime('%I:%M %p') }}</td>
-                        <td><i aria-hidden="true" class="bi bi-geo-alt"></i> {{ reg.event.venue }}</td>
-                        <td><i aria-hidden="true" class="bi bi-calendar-check"></i> {{ reg.registration_date.strftime('%b %d, %Y') }}</td>
-                        <td>
-                            <span class="badge bg-success">{{ reg.status | capitalize }}</span>
-                        </td>
-                        <td>
-                            <form action="{{ url_for('registrations.cancel_registration', registration_id=reg.registration_id) }}" method="POST" class="d-inline form-delete form-loading">
-                                <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                                <button type="submit" class="btn btn-sm btn-danger"><i aria-hidden="true" class="bi bi-x-circle"></i> Cancel</button>
-                            </form>
-                        </td>
-                    </tr>
-                    {% endfor %}
-                </tbody>
-            </table>
+<div class="my-registrations-page">
+
+    <div class="registrations-heading">
+        <div>
+            <span class="dashboard-eyebrow">YOUR EVENT ACTIVITY</span>
+            <h1>My Registrations</h1>
+            <p>Manage your upcoming event registrations in one place.</p>
         </div>
-        {% else %}
-        <div class="empty-state">
-            <i aria-hidden="true" class="bi bi-card-checklist empty-state-icon"></i>
-            <h3>No Registrations</h3>
-            <p class="text-muted-custom">You haven't registered for any events yet.</p>
-            <a href="{{ url_for('events.list_events') }}" class="btn btn-primary mt-3"><i aria-hidden="true" class="bi bi-calendar3"></i> Browse Events</a>
-        </div>
-        {% endif %}
+
+        <a href="{{ url_for('events.list_events') }}" class="dashboard-browse-btn">
+            <i class="bi bi-plus-circle"></i> Explore Events
+        </a>
     </div>
+
+    {% if registrations %}
+
+    <div class="registration-summary">
+        <div class="registration-summary-icon">
+            <i class="bi bi-ticket-perforated"></i>
+        </div>
+        <div>
+            <strong>{{ registrations|length }} Active Registration{% if registrations|length != 1 %}s{% endif %}</strong>
+            <small>Your registered events are listed below.</small>
+        </div>
+    </div>
+
+    <div class="registration-list">
+
+        {% for reg in registrations %}
+        <div class="registration-card">
+
+            <div class="registration-card-main">
+
+                <div class="registration-event-icon">
+                    <i class="bi bi-calendar-event"></i>
+                </div>
+
+                <div class="registration-event-info">
+                    <span class="registration-category">{{ reg.event.event_type }}</span>
+
+                    <h3>
+                        <a href="{{ url_for('events.view_event', event_id=reg.event_id) }}">
+                            {{ reg.event.event_name }}
+                        </a>
+                    </h3>
+
+                    <div class="registration-meta">
+                        <span>
+                            <i class="bi bi-calendar3"></i>
+                            {{ reg.event.event_date.strftime('%b %d, %Y') }}
+                        </span>
+
+                        <span>
+                            <i class="bi bi-clock"></i>
+                            {{ reg.event.event_time.strftime('%I:%M %p') }}
+                        </span>
+
+                        <span>
+                            <i class="bi bi-geo-alt"></i>
+                            {{ reg.event.venue }}
+                        </span>
+                    </div>
+                </div>
+
+                <div class="registration-status">
+                    <span class="registration-status-badge">
+                        <i class="bi bi-check-circle-fill"></i>
+                        {{ reg.status|capitalize }}
+                    </span>
+                    <small>Registration confirmed</small>
+                </div>
+
+            </div>
+
+            <div class="registration-card-footer">
+                <span>
+                    <i class="bi bi-calendar-check"></i>
+                    Registered on {{ reg.registration_date.strftime('%b %d, %Y') }}
+                </span>
+
+                <div class="registration-card-actions">
+                    <a class="registration-view-btn" href="{{ url_for('registrations.event_pass', registration_id=reg.registration_id) }}">Event Pass</a>
+                    <a href="{{ url_for('events.view_event', event_id=reg.event_id) }}"
+                       class="registration-view-btn">
+                        View Details <i class="bi bi-arrow-up-right"></i>
+                    </a>
+
+                    <form action="{{ url_for('registrations.cancel_registration', registration_id=reg.registration_id) }}"
+                          method="POST" class="form-delete form-loading">
+                        <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+                        <button type="submit" class="registration-cancel-btn">
+                            <i class="bi bi-x-circle"></i> Cancel
+                        </button>
+                    </form>
+                </div>
+            </div>
+
+        </div>
+        {% endfor %}
+
+    </div>
+
+    {% else %}
+
+    <div class="registrations-empty-state">
+        <div class="empty-registration-icon">
+            <i class="bi bi-ticket-perforated"></i>
+        </div>
+
+        <h3>No Registrations Yet</h3>
+
+        <p>
+            You haven't registered for any events yet.
+            Explore the available events and find something exciting.
+        </p>
+
+        <a href="{{ url_for('events.list_events') }}" class="dashboard-browse-btn">
+            <i class="bi bi-calendar3"></i> Browse Events
+        </a>
+    </div>
+
+    {% endif %}
+
 </div>
 {% endblock %}

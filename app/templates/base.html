@@ -1,131 +1,263 @@
+
 <!DOCTYPE html>
 <html lang="en">
+
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
+
     <title>{% block title %}Event Management System{% endblock %}</title>
-    
-    <!-- Bootstrap CSS -->
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-    
-    <!-- Bootstrap Icons -->
+
     <link href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.1/font/bootstrap-icons.css" rel="stylesheet">
-    
-    <!-- Custom CSS -->
+
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Press+Start+2P&display=swap" rel="stylesheet">
+
     <link href="{{ url_for('static', filename='css/styles.css') }}" rel="stylesheet">
 </head>
+
 <body>
-    <!-- Navigation -->
-    <nav class="navbar navbar-expand-md navbar-dark bg-dark sticky-top">
+
+    <nav class="navbar navbar-expand-lg ems-navbar sticky-top">
         <div class="container">
-            <a class="navbar-brand" href="{{ url_for('events.list_events') }}">
-                <i aria-hidden="true" class="bi bi-calendar-event me-2"></i>Event System
+
+            <a class="navbar-brand ems-brand"
+               href="{{ url_for('index') }}">
+
+                <span class="brand-icon">
+                    <i class="bi bi-calendar-event"></i>
+                </span>
+
+                Event<span>Sphere</span>
             </a>
-            <button class="navbar-toggler" type="button" data-bs-toggle="collapse" data-bs-target="#navbarNav" aria-controls="navbarNav" aria-expanded="false" aria-label="Toggle navigation">
+
+            <button class="navbar-toggler" type="button"
+                    data-bs-toggle="collapse"
+                    data-bs-target="#navbarNav"
+                    aria-controls="navbarNav"
+                    aria-expanded="false"
+                    aria-label="Toggle navigation">
+
                 <span class="navbar-toggler-icon"></span>
+
             </button>
-            
+
             <div class="collapse navbar-collapse" id="navbarNav">
-                <ul class="navbar-nav me-auto">
-                    <li class="nav-item">
-                        <a class="nav-link {{ 'active' if request.endpoint == 'events.list_events' }}" href="{{ url_for('events.list_events') }}">
-                            <i aria-hidden="true" class="bi bi-calendar3"></i> Events
-                        </a>
-                    </li>
-                    
+
+                <ul class="navbar-nav ms-auto align-items-lg-center">
+
                     {% if current_user.is_authenticated %}
+
                     <li class="nav-item">
-                        <a class="nav-link {{ 'active' if request.endpoint == 'dashboard.index' }}" href="{{ url_for('dashboard.index') }}">
-                            <i aria-hidden="true" class="bi bi-speedometer2"></i> Dashboard
+                        <a class="nav-link {{ 'active' if request.endpoint == 'dashboard.index' }}"
+                           href="{{ url_for('dashboard.index') }}">
+                            <i class="bi bi-grid me-1"></i> Dashboard
                         </a>
                     </li>
-                    <li class="nav-item">
-                        <a class="nav-link {{ 'active' if request.endpoint == 'registrations.list_registrations' }}" href="{{ url_for('registrations.list_registrations') }}">
-                            <i aria-hidden="true" class="bi bi-card-checklist"></i> My Registrations
-                        </a>
-                    </li>
-                    
-                    {% if current_user.role == 'admin' %}
-                    <li class="nav-item">
-                        <a class="nav-link {{ 'active' if request.endpoint == 'events.create_event' }}" href="{{ url_for('events.create_event') }}">
-                            <i aria-hidden="true" class="bi bi-plus-circle"></i> Create Event
-                        </a>
-                    </li>
+
                     {% endif %}
-                    
-                    {% endif %}
-                </ul>
-                
-                <ul class="navbar-nav ms-auto">
+
+                    <li class="nav-item">
+                        <a class="nav-link {{ 'active' if request.endpoint == 'events.list_events' }}"
+                           href="{{ url_for('events.list_events') }}">
+                            <i class="bi bi-calendar3 me-1"></i> Events
+                        </a>
+                    </li>
+
                     {% if current_user.is_authenticated %}
-                        <li class="nav-item dropdown">
-                            <a class="nav-link dropdown-toggle" href="#" id="userDropdown" role="button" data-bs-toggle="dropdown" aria-expanded="false">
-                                <i aria-hidden="true" class="bi bi-person-circle"></i> {{ current_user.full_name }}
+
+                        {% if current_user.role == 'user' %}
+
+                        <li class="nav-item">
+                            <a class="nav-link {{ 'active' if request.endpoint == 'registrations.list_registrations' }}"
+                               href="{{ url_for('registrations.list_registrations') }}">
+                                <i class="bi bi-ticket-perforated me-1"></i>
+                                My Registrations
                             </a>
-                            <ul class="dropdown-menu dropdown-menu-end" aria-labelledby="userDropdown">
+                        </li>
+
+                        {% elif current_user.role == 'organiser' %}
+
+                        <li class="nav-item">
+                            <a class="nav-link {{ 'active' if request.endpoint == 'events.create_event' }}"
+                               href="{{ url_for('events.create_event') }}">
+                                <i class="bi bi-plus-circle me-1"></i>
+                                Create Event
+                            </a>
+                        </li>
+
+                        <li class="nav-item">
+                            <a class="nav-link {{ 'active' if request.endpoint == 'events.my_events' }}"
+                               href="{{ url_for('events.my_events') }}">
+                                <i class="bi bi-calendar-check me-1"></i>
+                                My Events
+                            </a>
+                        </li>
+
+                        {% elif current_user.role == 'administrator' %}
+
+                        <li class="nav-item">
+                            <a class="nav-link {{ 'active' if request.endpoint == 'developer.admin_requests' }}"
+                               href="{{ url_for('developer.admin_requests') }}">
+                                <i class="bi bi-shield-check me-1"></i>
+                                Organiser Requests
+                            </a>
+                        </li>
+
+                        {% endif %}
+
+                        <li class="nav-item dropdown ms-lg-2">
+
+                            <a class="nav-link dropdown-toggle user-menu"
+                               href="#"
+                               id="userDropdown"
+                               role="button"
+                               data-bs-toggle="dropdown"
+                               aria-expanded="false">
+
+                                <i class="bi bi-person-circle me-1"></i>
+                                {{ current_user.full_name }}
+
+                            </a>
+
+                            <ul class="dropdown-menu dropdown-menu-end shadow">
+
                                 <li>
-                                    <a class="dropdown-item text-danger" href="{{ url_for('auth.logout') }}">
-                                        <i aria-hidden="true" class="bi bi-box-arrow-right"></i> Logout
+                                    <span class="dropdown-item-text text-muted">
+                                        {{ current_user.role|title }} Account
+                                    </span>
+                                </li>
+
+                                <li><hr class="dropdown-divider"></li>
+
+                                <li>
+                                    <a class="dropdown-item text-danger"
+                                       href="{{ url_for('auth.logout') }}">
+
+                                        <i class="bi bi-box-arrow-right me-2"></i>
+                                        Logout
+
                                     </a>
                                 </li>
+
                             </ul>
                         </li>
+
                     {% else %}
-                        <li class="nav-item">
-                            <a class="nav-link {{ 'active' if request.endpoint == 'auth.login' }}" href="{{ url_for('auth.login') }}">
-                                <i aria-hidden="true" class="bi bi-box-arrow-in-right"></i> Login
+
+                        <li class="nav-item ms-lg-2">
+                            <a class="nav-link"
+                               href="{{ url_for('auth.login') }}">
+                                Login
                             </a>
                         </li>
-                        <li class="nav-item">
-                            <a class="nav-link {{ 'active' if request.endpoint == 'auth.register' }}" href="{{ url_for('auth.register') }}">
-                                <i aria-hidden="true" class="bi bi-person-plus"></i> Register
+
+                        <li class="nav-item ms-lg-2">
+                            <a class="btn btn-brand"
+                               href="{{ url_for('auth.register') }}">
+                                Get Started
+                                <i class="bi bi-arrow-right ms-1"></i>
                             </a>
                         </li>
+
                     {% endif %}
+
                 </ul>
             </div>
         </div>
     </nav>
 
-    <!-- Main Content -->
     <main class="content-wrapper">
         <div class="container">
-            <!-- Flash Messages -->
+
             {% with messages = get_flashed_messages(with_categories=true) %}
+
                 {% if messages %}
+
                     <div class="row justify-content-center mb-4">
-                        <div class="col-md-8">
+                        <div class="col-md-10">
+
                             {% for category, message in messages %}
-                                <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm" role="alert">
-                                    {% if category == 'success' %}<i aria-hidden="true" class="bi bi-check-circle-fill me-2"></i>
-                                    {% elif category == 'danger' %}<i aria-hidden="true" class="bi bi-exclamation-triangle-fill me-2"></i>
-                                    {% elif category == 'warning' %}<i aria-hidden="true" class="bi bi-exclamation-circle-fill me-2"></i>
-                                    {% else %}<i aria-hidden="true" class="bi bi-info-circle-fill me-2"></i>{% endif %}
+
+                                <div class="alert alert-{{ category }} alert-dismissible fade show shadow-sm"
+                                     role="alert">
+
+                                    {% if category == 'success' %}
+                                        <i class="bi bi-check-circle-fill me-2"></i>
+
+                                    {% elif category == 'danger' %}
+                                        <i class="bi bi-exclamation-triangle-fill me-2"></i>
+
+                                    {% elif category == 'warning' %}
+                                        <i class="bi bi-exclamation-circle-fill me-2"></i>
+
+                                    {% else %}
+                                        <i class="bi bi-info-circle-fill me-2"></i>
+                                    {% endif %}
+
                                     {{ message }}
-                                    <button type="button" class="btn-close" data-bs-dismiss="alert" aria-label="Close"></button>
+
+                                    <button type="button"
+                                            class="btn-close"
+                                            data-bs-dismiss="alert"
+                                            aria-label="Close">
+                                    </button>
+
                                 </div>
+
                             {% endfor %}
+
                         </div>
                     </div>
+
                 {% endif %}
+
             {% endwith %}
 
-            <!-- Page Content -->
             {% block content %}{% endblock %}
+
         </div>
     </main>
 
-    <!-- Footer -->
-    <footer>
-        <div class="container text-center">
-            <p class="mb-0">&copy; {{ range(2023, 2027) | random }} Event Management System. All rights reserved.</p>
+    <footer class="ems-footer">
+        <div class="container">
+            <div class="row align-items-center gy-3">
+
+                <div class="col-md-6">
+
+                    <a class="footer-brand"
+                       href="{{ url_for('events.list_events') }}">
+
+                        <i class="bi bi-calendar-event me-2"></i>EventSphere
+
+                    </a>
+
+                    <p class="footer-description mb-0">
+                        Discover events. Create memories.
+                    </p>
+
+                </div>
+
+                <div class="col-md-6 text-md-end">
+
+                    <p class="footer-copyright mb-0">
+                        &copy; 2026 Event Management System.
+                        All rights reserved.
+                    </p>
+
+                </div>
+
+            </div>
         </div>
     </footer>
 
-    <!-- Bootstrap Bundle JS (includes Popper) -->
     <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
-    
-    <!-- Custom JS -->
+
     <script src="{{ url_for('static', filename='js/main.js') }}"></script>
+
 </body>
 </html>

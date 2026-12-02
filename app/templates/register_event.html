@@ -1,0 +1,113 @@
+{% extends 'base.html' %}
+
+{% block title %}Event Registration{% endblock %}
+
+{% block content %}
+<div class="container py-5">
+    <div class="row justify-content-center">
+        <div class="col-lg-8">
+
+            <div class="card shadow-sm border-0">
+                <div class="card-body p-4 p-md-5">
+
+                    <h2 class="mb-2">Event Registration</h2>
+                    <p class="text-muted mb-4">
+                        Please provide your details to complete your event registration.
+                    </p>
+
+                    <div class="alert alert-info">
+                        <strong>{{ event.event_name }}</strong><br>
+                        {{ event.event_date }} at {{ event.event_time.strftime('%H:%M') }}<br>
+                        Venue: {{ event.venue }}<br>
+                        Fee: {% if event.fee %}₹{{ event.fee }} (pay separately to organiser){% else %}Free{% endif %}
+                        {% if event.registration_deadline %}<br>Deadline: {{ event.registration_deadline.strftime('%d %b %Y, %H:%M') }}{% endif %}
+                    </div>
+
+                    <form method="POST" class="form-loading"
+                          action="{{ url_for('registrations.register', event_id=event.event_id) }}">
+
+                        <input type="hidden" name="csrf_token"
+                               value="{{ csrf_token() }}">
+
+                        <div class="mb-3">
+                            <label for="participant_full_name" class="form-label">
+                                Full Name <span class="text-danger">*</span>
+                            </label>
+                            <input type="text" class="form-control"
+                                   id="participant_full_name"
+                                   name="participant_full_name"
+                                   maxlength="100" value="{{ request.form.get('participant_full_name', current_user.full_name) }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="participant_email" class="form-label">
+                                Email Address <span class="text-danger">*</span>
+                            </label>
+                            <input type="email" class="form-control"
+                                   id="participant_email"
+                                   name="participant_email"
+                                   maxlength="120" value="{{ request.form.get('participant_email', current_user.email) }}" required>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="participant_mobile" class="form-label">
+                                Mobile Number <span class="text-danger">*</span>
+                            </label>
+                            <input type="tel" class="form-control"
+                                   id="participant_mobile"
+                                   name="participant_mobile"
+                                   maxlength="10" pattern="[6-9][0-9]{9}" value="{{ request.form.get('participant_mobile', current_user.mobile or '') }}" required>
+                            <small>Enter a 10-digit Indian mobile number.</small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="participant_department" class="form-label">
+                                Department <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="participant_department" name="participant_department" required>
+<option value="">Select</option>
+{% for item in departments %}<option value="{{ item }}" {% if request.form.get('participant_department') == item %}selected{% endif %}>{{ item }}</option>{% endfor %}
+</select>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="participant_year_class" class="form-label">
+                                Year / Class <span class="text-danger">*</span>
+                            </label>
+                            <select class="form-select" id="participant_year_class" name="participant_year_class" required>
+<option value="">Select</option>
+{% for item in classes %}<option value="{{ item }}" {% if request.form.get('participant_year_class') == item %}selected{% endif %}>{{ item }}</option>{% endfor %}
+</select>
+                        </div>
+
+                        <div class="mb-4">
+                            <label for="additional_requirements" class="form-label">
+                                Additional Requirements
+                            </label>
+                            <textarea class="form-control"
+                                      id="additional_requirements"
+                                      name="additional_requirements"
+                                      rows="3" maxlength="500"
+                                      placeholder="Any additional information (optional)"></textarea>
+                        </div>
+
+                        <div class="d-flex flex-wrap gap-2">
+                            <button type="submit" class="btn btn-primary">
+                                Submit Registration
+                            </button>
+
+                            <a href="{{ url_for('events.view_event', event_id=event.event_id) }}"
+                               class="btn btn-outline-secondary">
+                                Cancel
+                            </a>
+                        </div>
+
+                    </form>
+
+                </div>
+            </div>
+
+        </div>
+    </div>
+</div>
+{% endblock %}

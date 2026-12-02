@@ -1,0 +1,9 @@
+ROLE_ADMINISTRATOR = "administrator"
+ROLE_ORGANISER = "organiser"
+ROLE_USER = "user"
+
+VALID_ROLES = (
+    ROLE_ADMINISTRATOR,
+    ROLE_ORGANISER,
+    ROLE_USER
+)

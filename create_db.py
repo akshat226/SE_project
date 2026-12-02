@@ -1,16 +1,14 @@
 from app import create_app
 from app.extensions import db
-from app.models import User, Event, Registration # Ensure models are imported so they are registered with SQLAlchemy
 
 app = create_app()
 
-def init_db():
-    with app.app_context():
-        print("Dropping all existing database tables...")
-        db.drop_all()
-        print("Creating all database tables...")
-        db.create_all()
-        print("Database tables created successfully!")
-
 if __name__ == '__main__':
-    init_db()
+    with app.app_context():
+        if db.engine.url.get_backend_name() != 'sqlite' or db.engine.url.database == ':memory:':
+            raise SystemExit('Only a local SQLite file can be reset.')
+        print('Database:', db.engine.url.database)
+        if input('Type RESET to delete all local data: ') == 'RESET':
+            db.drop_all()
+            db.create_all()
+            print('Database tables created successfully!')

@@ -1,0 +1,19 @@
+{% extends 'base.html' %}
+{% block title %}Event Pass{% endblock %}
+{% block content %}
+<div class="container py-5 event-pass-print" style="max-width: 650px">
+<div class="card shadow-sm p-4">
+<h2>Registration Confirmed</h2>
+<p>EventSphere Digital Event Pass</p>
+<hr>
+<h3>{{ reg.event.event_name }}</h3>
+<p>Pass ID: ES-{{ reg.registration_id }}</p>
+<p>Participant: {{ reg.participant_full_name }}</p>
+<p>Date: {{ reg.event.event_date }} at {{ reg.event.event_time.strftime('%H:%M') }}</p>
+<p>Venue: {{ reg.event.venue }}</p>
+<p>{% if reg.event.fee %}Event fee: ₹{{ reg.event.fee }}. Payment is not verified; contact organiser.{% else %}Free event{% endif %}</p>
+<p>Present this pass at the event. Organiser must verify registration status.</p>
+<div class="d-print-none"><button class="btn btn-primary" onclick="window.print()">Print Pass</button>
+<a class="btn btn-outline-secondary" href="{{ url_for('registrations.list_registrations') }}">My Registrations</a></div>
+</div></div>
+{% endblock %}

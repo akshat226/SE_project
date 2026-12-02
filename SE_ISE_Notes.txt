@@ -1,0 +1,91 @@
+Login Creds--
+
+username: developer
+pswd:	  Dev@123
+
+username: admin123@gmail.com
+pswd:	  Admin@123
+
+organiser@example.com
+Organiser@123
+
+The things is these user titles are a bit messed up i want them to work properly and be understandable to everyone so here is what all we need to change 
+The project is Event Management System right?
+We will introduce three users :-
+1. Adminstrator - Us (The managers) that are meant to overlook everything on their even management system (will have highest authority but wont breach personal info or members and organisers)
+2. Organisers - The people who are creating / arranging the system 
+3. Normal users- who will access our system to register for the events
+Event type is manually entered --> Predefined category dropdown
+
+Only starting date and time ---> Start and end date/time
+
+No registration deadline field --> Registration deadline
+
+
+--> conflict detection
+
+No participation fee field --> Free and paid event options
+
+Dark title on purple background	--> Improve text contrast and readability
+
+Displays Event ID: 1	Display actual event name, date and venue
+
+Department and class are text fields	Standardized dropdown options
+
+No registration summary visible	Registration confirmation and digital event pass
+
+No visible mobile number format guidance	Improve input validation
+
+No alert or no user interaction to tell  that registration has been done w=feels like nothing happened and when clicked on submit again user is popped up with " You are already registered for this event. "
+
+Role-specific dashboards	Show information relevant to each role
+
+My Events	Organisers can separately manage their own events
+
+Category filters	Complements our predefined event categories
+
+User A/C -
+Full name- User1
+username - User01
+Email -	 user@abc.com
+pswd- 12345678
+c.pswd- 12345678
+
+
+
+
+
+ID	Proposed change	Priority
+F-01	Administrator, Organiser and User role restructuring	High
+F-02	Role-based permissions and event ownership	High
+F-03	Predefined event category dropdown	Medium
+F-04	Event start and end date/time	High
+F-05	Registration deadline	High
+F-06	Venue scheduling conflict detection	High
+F-07	Free and paid event options	High
+F-08	Event information on registration form	Medium
+F-09	Department and class dropdowns	Medium
+F-10	Registration confirmation and digital event pass	High
+F-11	Improved registration success feedback	High
+F-12	Role-specific dashboards	High
+F-13	My Events section for organisers	High
+F-14	Category-based event filtering	Medium
+NF-01	Privacy and authorization improvements	High
+NF-02	Text contrast and readability	Medium
+NF-03	Improved input validation	High
+TST-02	Repair and expand automated testing	High
+R-01	Code restructuring and removal of deprecated methods	Medium
+
+
+
+Modification	Purpose
+Imported role constants	Avoid hardcoded role names
+db.session.get()	Replace deprecated Query.get() in the user loader
+is_administrator()	Identify administrators
+is_organiser()	Identify organisers
+is_normal_user()	Identify normal users
+organiser_id	Foreign key identifying the event owner
+organised_events	Retrieve events owned by a particular user
+owner	Retrieve the account owning an event
+is_owned_by()	Reusable event ownership check
+index=True	Improve organiser-specific event lookups

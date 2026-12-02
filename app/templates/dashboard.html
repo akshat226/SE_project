@@ -1,76 +1,168 @@
+
 {% extends "base.html" %}
 
-{% block title %}Dashboard{% endblock %}
+{% block title %}Dashboard - EventSphere{% endblock %}
 
 {% block content %}
-<div class="d-flex justify-content-between align-items-center mb-4">
-    <h2>Dashboard</h2>
-</div>
 
-<div class="row row-cols-1 row-cols-md-2 row-cols-lg-4 g-4 mb-4">
-    <div class="col">
-        <div class="card h-100 shadow-sm text-center border-primary">
-            <div class="card-body">
-                <i aria-hidden="true" class="bi bi-people-fill text-primary" style="font-size: 2rem;"></i>
-                <h5 class="card-title mt-2">Total Users</h5>
-                <h2 class="card-text fw-bold">{{ total_users }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col">
-        <div class="card h-100 shadow-sm text-center border-success">
-            <div class="card-body">
-                <i aria-hidden="true" class="bi bi-calendar-event-fill text-success" style="font-size: 2rem;"></i>
-                <h5 class="card-title mt-2">Total Events</h5>
-                <h2 class="card-text fw-bold">{{ total_events }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col">
-        <div class="card h-100 shadow-sm text-center border-info">
-            <div class="card-body">
-                <i aria-hidden="true" class="bi bi-card-checklist text-info" style="font-size: 2rem;"></i>
-                <h5 class="card-title mt-2">Total Registrations</h5>
-                <h2 class="card-text fw-bold">{{ total_registrations }}</h2>
-            </div>
-        </div>
-    </div>
-    <div class="col">
-        <div class="card h-100 shadow-sm text-center border-warning">
-            <div class="card-body">
-                <i aria-hidden="true" class="bi bi-lightning-fill text-warning" style="font-size: 2rem;"></i>
-                <h5 class="card-title mt-2">Active Events</h5>
-                <h2 class="card-text fw-bold">{{ active_events }}</h2>
-            </div>
-        </div>
-    </div>
-</div>
+{% if current_user.role == 'administrator' %}
 
-<div class="row">
-    <div class="col-md-6">
-        <div class="card shadow-sm mb-4">
-            <div class="card-header bg-white">
-                <h5 class="mb-0">Quick Actions</h5>
+    {% set heading = 'Administrator Dashboard' %}
+    {% set description = 'Monitor platform activity and manage Organiser requests.' %}
+
+    {% set cards = [
+        ('Normal Users', stats.total_users, 'Registered Normal Users', 'people-fill', 'purple'),
+        ('Organisers', stats.total_organisers, 'Approved Organiser accounts', 'person-badge', 'blue'),
+        ('Total Events', stats.total_events, 'Events across the platform', 'calendar-event-fill', 'green'),
+        ('Active Registrations', stats.total_registrations, 'Active participant registrations', 'card-checklist', 'orange'),
+        ('Pending Requests', stats.pending_requests, 'Awaiting your approval', 'clipboard-check', 'purple'),
+        ('Upcoming Events', stats.upcoming_events, 'Future platform events', 'calendar-check', 'blue')
+    ] %}
+
+    {% set actions = [
+        ('Organiser Requests', 'Review pending access requests', 'shield-check', 'developer.admin_requests'),
+        ('Platform Oversight', 'Manage accounts and monitor events', 'shield-lock', 'developer.oversight'),
+        ('Browse All Events', 'Monitor events across the platform', 'calendar3', 'events.list_events')
+    ] %}
+
+{% elif current_user.role == 'organiser' %}
+
+    {% set heading = 'Organiser Dashboard' %}
+    {% set description = 'Create, organise and monitor your events.' %}
+
+    {% set cards = [
+        ('My Events', stats.total_events, 'Events created by you', 'calendar-event-fill', 'purple'),
+        ('Upcoming Events', stats.upcoming_events, 'Your future events', 'calendar-check', 'blue'),
+        ('Total Registrations', stats.total_registrations, 'Active registrations in your events', 'people-fill', 'green')
+    ] %}
+
+    {% set actions = [
+        ('Create New Event', 'Create and publish an event', 'plus-circle', 'events.create_event'),
+        ('My Events', 'Manage your organised events', 'calendar-check', 'events.my_events'),
+        ('Browse All Events', 'Explore other platform events', 'calendar3', 'events.list_events')
+    ] %}
+
+{% else %}
+
+    {% set heading = 'User Dashboard' %}
+    {% set description = 'Discover events and manage your participation.' %}
+
+    {% set cards = [
+        ('Upcoming Events', stats.available_events, 'Explore future events', 'calendar-event-fill', 'purple'),
+        ('My Registrations', stats.total_registrations, 'Your active registrations', 'ticket-perforated', 'blue'),
+        ('Upcoming Registered Events', stats.upcoming_registrations, 'Events you will be attending', 'calendar-check', 'green')
+    ] %}
+
+    {% set actions = [
+        ('Browse All Events', 'Discover upcoming events', 'calendar3', 'events.list_events'),
+        ('My Registrations', 'View and manage your registrations', 'ticket-perforated', 'registrations.list_registrations')
+    ] %}
+
+{% endif %}
+
+<div class="dashboard-page">
+
+    <div class="dashboard-heading">
+        <div>
+            <span class="dashboard-eyebrow">{{ heading|upper }}</span>
+            <h1>Welcome, {{ current_user.full_name }}!</h1>
+            <p>{{ description }}</p>
+        </div>
+
+        <a href="{{ url_for('events.list_events') }}"
+           class="dashboard-browse-btn">
+            <i class="bi bi-calendar-event"></i> Explore Events
+        </a>
+    </div>
+
+    <div class="row g-4 dashboard-stats">
+
+        {% for label, number, detail, icon, color in cards %}
+
+        <div class="col-12 col-sm-6 col-xl-4">
+            <div class="stat-card stat-{{ color }}">
+                <div class="stat-icon">
+                    <i class="bi bi-{{ icon }}"></i>
+                </div>
+
+                <div class="stat-label">{{ label }}</div>
+                <div class="stat-number">{{ number }}</div>
+                <div class="stat-description">{{ detail }}</div>
             </div>
-            <div class="card-body">
-                <div class="d-grid gap-2">
-                    <a href="{{ url_for('events.create_event') }}" class="btn btn-primary"><i aria-hidden="true" class="bi bi-plus-circle"></i> Create New Event</a>
-                    <a href="{{ url_for('events.list_events') }}" class="btn btn-outline-secondary"><i aria-hidden="true" class="bi bi-calendar3"></i> Browse All Events</a>
-                    <a href="{{ url_for('registrations.list_registrations') }}" class="btn btn-outline-info"><i aria-hidden="true" class="bi bi-person-lines-fill"></i> View My Registrations</a>
+        </div>
+
+        {% endfor %}
+
+    </div>
+
+    <div class="row g-4 mt-2">
+
+        <div class="col-lg-7">
+            <div class="dashboard-panel h-100">
+
+                <div class="panel-heading">
+                    <div>
+                        <h4>Quick Actions</h4>
+                        <p>Shortcuts to important sections</p>
+                    </div>
+
+                    <i class="bi bi-grid-1x2"></i>
+                </div>
+
+                <div class="quick-action-list">
+
+                    {% for label, detail, icon, endpoint in actions %}
+
+                    <a href="{{ url_for(endpoint) }}"
+                       class="quick-action">
+
+                        <span class="quick-action-icon">
+                            <i class="bi bi-{{ icon }}"></i>
+                        </span>
+
+                        <span>
+                            <strong>{{ label }}</strong>
+                            <small>{{ detail }}</small>
+                        </span>
+
+                        <i class="bi bi-arrow-up-right"></i>
+
+                    </a>
+
+                    {% endfor %}
+
                 </div>
             </div>
         </div>
-    </div>
-    <div class="col-md-6">
-        <div class="card shadow-sm mb-4">
-            <div class="card-header bg-white">
-                <h5 class="mb-0">System Info</h5>
-            </div>
-            <div class="card-body">
-                <p>Welcome to the Event Management System Dashboard. Here you can monitor system activity, view important statistics, and access quick actions to manage events and registrations.</p>
-                <p class="mb-0 text-muted"><small><i aria-hidden="true" class="bi bi-info-circle"></i> Connected as {{ current_user.full_name }} ({{ current_user.role }})</small></p>
+
+        <div class="col-lg-5">
+            <div class="dashboard-panel dashboard-welcome h-100">
+
+                <div class="welcome-symbol">
+                    <i class="bi bi-stars"></i>
+                </div>
+
+                <span class="dashboard-eyebrow">YOUR EVENT SPACE</span>
+
+                <h3>Make Every Event Memorable.</h3>
+
+                <p>{{ description }}</p>
+
+                <div class="account-info">
+                    <div>
+                        <small>Logged in as</small>
+                        <strong>{{ current_user.full_name }}</strong>
+                    </div>
+
+                    <span class="role-label">
+                        {{ current_user.role|title }}
+                    </span>
+                </div>
+
             </div>
         </div>
+
     </div>
 </div>
+
 {% endblock %}

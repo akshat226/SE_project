@@ -1,74 +1,46 @@
 {% extends "base.html" %}
 
-{% block title %}Create Event{% endblock %}
+{% block title %}Create Event - EventSphere{% endblock %}
 
 {% block content %}
-<div class="row justify-content-center">
-    <div class="col-md-8">
-        <div class="card shadow">
-            <div class="card-header bg-success text-white">
-                <h4 class="mb-0">Create New Event</h4>
-            </div>
-            <div class="card-body">
-                <form method="POST" action="{{ url_for('events.create_event') }}" class="needs-validation form-loading" novalidate>
-                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
-                    <div class="mb-3">
-                        <label for="title" class="form-label">Event Title <span class="text-danger">*</span></label>
-                        <input type="text" class="form-control" id="title" name="title" required maxlength="150">
-                        <div class="invalid-feedback">Please provide a valid title (max 150 chars).</div>
-                    </div>
+<div class="event-form-page">
 
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="event_type" class="form-label">Event Type <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="event_type" name="event_type" required maxlength="50">
-                            <div class="invalid-feedback">Please provide an event type.</div>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="capacity" class="form-label">Capacity <span class="text-danger">*</span></label>
-                            <input type="number" class="form-control" id="capacity" name="capacity" required min="1">
-                            <div class="invalid-feedback">Capacity must be greater than 0.</div>
-                        </div>
-                    </div>
+    <a href="{{ url_for('events.list_events') }}" class="event-back-link">
+        <i class="bi bi-arrow-left"></i> Back to Events
+    </a>
 
-                    <div class="mb-3">
-                        <label for="description" class="form-label">Description</label>
-                        <textarea class="form-control" id="description" name="description" rows="3" maxlength="500"></textarea>
-                    </div>
+    <div class="event-form-heading">
+        <span class="dashboard-eyebrow">EVENT MANAGEMENT</span>
+        <h1>Create a New Event</h1>
+        <p>Fill in the details below to publish a new event.</p>
+    </div>
 
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="event_date" class="form-label">Date <span class="text-danger">*</span></label>
-                            <input type="date" class="form-control" id="event_date" name="event_date" required>
-                            <div class="invalid-feedback">Please select a future date.</div>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="event_time" class="form-label">Time <span class="text-danger">*</span></label>
-                            <input type="time" class="form-control" id="event_time" name="event_time" required>
-                            <div class="invalid-feedback">Please select a time.</div>
-                        </div>
-                    </div>
-
-                    <div class="row mb-3">
-                        <div class="col-md-6">
-                            <label for="venue" class="form-label">Venue <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="venue" name="venue" required maxlength="100">
-                            <div class="invalid-feedback">Please provide a venue.</div>
-                        </div>
-                        <div class="col-md-6">
-                            <label for="organizer" class="form-label">Organizer <span class="text-danger">*</span></label>
-                            <input type="text" class="form-control" id="organizer" name="organizer" required maxlength="100">
-                            <div class="invalid-feedback">Please provide an organizer.</div>
-                        </div>
-                    </div>
-
-                    <div class="d-grid gap-2 d-md-flex justify-content-md-end mt-4">
-                        <a href="{{ url_for('events.list_events') }}" class="btn btn-secondary me-md-2">Cancel</a>
-                        <button type="submit" class="btn btn-primary">Create Event</button>
-                    </div>
-                </form>
+    <div class="event-form-card">
+        <div class="event-form-card-heading">
+            <span class="form-heading-icon"><i class="bi bi-calendar-plus"></i></span>
+            <div>
+                <h4>Event Information</h4>
+                <p>Fields marked with * are required.</p>
             </div>
         </div>
+
+        <form method="POST" action="{{ url_for('events.create_event') }}"
+              class="needs-validation form-loading" novalidate>
+
+            <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
+
+            {% include "event_form_fields.html" %}
+
+            <div class="event-form-actions">
+                <a href="{{ url_for('events.list_events') }}" class="form-cancel-btn">
+                    Cancel
+                </a>
+                <button type="submit" class="form-submit-btn">
+                    <i class="bi bi-plus-circle"></i> Create Event
+                </button>
+            </div>
+
+        </form>
     </div>
 </div>
 {% endblock %}
